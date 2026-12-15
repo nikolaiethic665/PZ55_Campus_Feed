@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Campus Feed</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -22,7 +23,10 @@
       <section class="panel">
         <div class="panel-head">
           <h2>Рабочая область</h2>
-          <div class="toolbar"><button id="reload">Обновить ленту</button></div>
+          <div class="toolbar">
+            <label><input id="only-important" type="checkbox" /> Показать только важные</label>
+            <button id="reload" type="button">Обновить ленту</button>
+          </div>
         </div>
         <p id="status" class="status" role="status" aria-live="polite">
           Нажмите «Обновить ленту».
