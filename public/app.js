@@ -2,6 +2,9 @@ const list = document.querySelector("#list");
 const status = document.querySelector("#status");
 const count = document.querySelector("#count");
 const reload = document.querySelector("#reload");
+const onlyImportant = document.querySelector("#only-important");
+let announcements = [];
+
 function makeCard(item) {
   const card = document.createElement("article");
   card.className = "item";
@@ -21,23 +24,45 @@ function makeCard(item) {
   card.append(meta, title, desc);
   return card;
 }
+function renderAnnouncements() {
+  const visible = onlyImportant.checked
+    ? announcements.filter((item) => item.category === "Важно")
+    : announcements;
+  list.replaceChildren(...visible.map(makeCard));
+  count.textContent = announcements.length;
+  if (announcements.length === 0) {
+    status.textContent = "Объявлений пока нет.";
+  } else if (visible.length === 0) {
+    status.textContent = "Важных объявлений нет.";
+  } else {
+    status.textContent = `Показано ${visible.length} из ${announcements.length} объявлений.`;
+  }
+}
+
 async function loadAnnouncements() {
   status.textContent = "Загрузка объявлений…";
   status.classList.remove("error");
   reload.disabled = true;
+  onlyImportant.disabled = true;
+  count.textContent = "—";
   list.replaceChildren();
   try {
-    // TODO 1: отправьте GET-запрос на /api/announcements с помощью fetch.
-    // TODO 2: проверьте response.ok; при ошибке выбросьте Error.
-    // TODO 3: получите JSON и извлеките массив items.
-    // TODO 4: создайте карточки через makeCard и добавьте их в list.
-    // TODO 5: обновите count и status (учтите пустой массив).
-  } catch (error) {
-    // TODO 6: покажите понятное сообщение об ошибке и добавьте класс error.
-    console.error(error);
+    const response = await fetch("/api/announcements", { method: "GET" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { items } = await response.json();
+    if (!Array.isArray(items)) throw new Error("Список объявлений отсутствует в ответе");
+    announcements = items;
+    renderAnnouncements();
+    onlyImportant.disabled = false;
+  } catch {
+    announcements = [];
+    status.textContent = "Не удалось загрузить объявления. Проверьте подключение и повторите попытку.";
+    status.classList.add("error");
   } finally {
     reload.disabled = false;
   }
 }
+
 reload.addEventListener("click", loadAnnouncements);
-// TODO 7: загрузите данные при первом открытии страницы.
+onlyImportant.addEventListener("change", renderAnnouncements);
+loadAnnouncements();
